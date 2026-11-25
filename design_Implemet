@@ -1,0 +1,29 @@
+MVC - player classes
+Singleton - 1 opstart Board Game Tournament Manager
+Observer - tournament
+Factory (abstract, builder) -
+    Abstract - Games
+    Builder - Tournement
+
+at least 1:
+strategy
+decorator
+command
+adapter
+facade - interface for games
+proxy
+...
+
+-----------------------
+TO DO
+-----------------------
+
+- Tournemant builder pattern
+    - 2 builders? tournement + bracket builder
+- implementing algorithm bracket
+    - sort by score
+    - sort by name
+    - ...
+- win rate by rating+random  OR USER
+- UI (ai slop)
+-
