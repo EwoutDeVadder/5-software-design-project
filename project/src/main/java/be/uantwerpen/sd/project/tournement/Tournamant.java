@@ -2,23 +2,23 @@ package be.uantwerpen.sd.project.tournement;
 
 import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.players.Player;
+import javafx.util.Pair;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class Tournemant {
+public class Tournamant {
 
     private String name;   //tournament name
     private Game GameType;
     private String Description;
-    private List<Player> Players = new ArrayList<>();
+    List<Pair<Player, Double>> Players = new ArrayList<>();
     private LocalDate date;
     private int NumberOfRounds;
 
-
-    Tournemant(Builder builder){
+    Tournamant(Builder builder){
         this.name = builder.name;
         this.GameType = builder.GameType;
         this.Description = builder.Description;
@@ -27,9 +27,10 @@ public class Tournemant {
         this.Players.addAll(builder.Players);
     }
 
+    // Players.add might err
     public void addPlayer(Player player){
         if (Players.contains(player)) throw new IllegalArgumentException("Player already registered");
-        Players.add(player);
+        Players.add({player, 0});
     }
 
     public void removePlayer(Player player){
@@ -39,7 +40,6 @@ public class Tournemant {
     public List<Player> getPlayers(){ return Collections.unmodifiableList(Players); }
 
     public int getNumberOfPlayers(){ return Players.size(); }
-
 
     // GETTER + SETTER
     public String getName(){ return name; }

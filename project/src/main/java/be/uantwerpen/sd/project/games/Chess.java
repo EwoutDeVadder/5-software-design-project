@@ -1,5 +1,11 @@
 package be.uantwerpen.sd.project.games;
 
+import be.uantwerpen.sd.project.players.Player;
+
+import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
+
 public class Chess extends Game{
 
     public Chess(){
@@ -9,5 +15,10 @@ public class Chess extends Game{
     @Override
     public double scoring(){
         return 5.0;
+    }
+
+    @Override
+    public Player playGame(Set<Player> bracket){
+        return super.playGame(bracket);
     }
 }

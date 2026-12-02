@@ -32,7 +32,7 @@ public class PlayerController {
         model.setDescription(playerDescription);
     }
 
-    public String getPlaterDescription() {
+    public String getPlayerDescription() {
         return model.getDescription();
     }
 

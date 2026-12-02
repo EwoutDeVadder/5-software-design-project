@@ -1,6 +1,11 @@
 package be.uantwerpen.sd.project.games;
 
+import be.uantwerpen.sd.project.players.Player;
 import javafx.util.Pair;
+
+import java.util.Optional;
+import java.util.Random;
+import java.util.Set;
 
 public abstract class Game {
     private final String name;
@@ -18,6 +23,18 @@ public abstract class Game {
         this.name = name;
         this.playerCount = new Pair<>(playerCount,playerCount);
         this.description = description;
+    }
+
+    public Player playGame(Set<Player> bracket){
+        int randomPlayer = new Random().nextInt(bracket.size());
+
+        int count = 1;
+        for(Player player : bracket){
+            if(count == randomPlayer) return player;
+            count++;
+        }
+
+        return null;
     }
 
     public double scoring(){
