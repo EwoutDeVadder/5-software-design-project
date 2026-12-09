@@ -1,7 +1,6 @@
 package be.uantwerpen.sd.project.algorithms;
 
 import be.uantwerpen.sd.project.players.Player;
-import javafx.util.Pair;
 
 import java.util.List;
 import java.util.Stack;
@@ -16,13 +15,8 @@ public abstract class Sort {
     }
 
     // constructor 2
-    public Sort(List<Pair<Player, Double>> players){
-        Player[] newPlayerList = new Player[players.size()];
-
-        for (int i = 0; i < players.size(); i++)
-            newPlayerList[i] = players.get(i).getKey();
-
-        sort(newPlayerList);
+    public Sort(List<Player> players){
+        sort(players.toArray(new Player[0]));
     }
 
     //method
@@ -33,7 +27,7 @@ public abstract class Sort {
     }
 
     public int stackCapacity(){
-        return stack.capacity();
+        return stack.size();
     }
 
     protected void onStack(Player p){

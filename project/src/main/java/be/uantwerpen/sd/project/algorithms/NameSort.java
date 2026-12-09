@@ -1,7 +1,6 @@
 package be.uantwerpen.sd.project.algorithms;
 
 import be.uantwerpen.sd.project.players.Player;
-import javafx.util.Pair;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -13,7 +12,7 @@ public class NameSort extends Sort{
         super(players);
     }
 
-    public NameSort(List<Pair<Player, Double>> players){
+    public NameSort(List<Player> players){
         super(players);
     }
 

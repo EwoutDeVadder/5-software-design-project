@@ -2,7 +2,6 @@ package be.uantwerpen.sd.project.tournement;
 
 import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.players.Player;
-import javafx.util.Pair;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -14,7 +13,8 @@ public class Tournamant {
     private String name;   //tournament name
     private Game GameType;
     private String Description;
-    List<Pair<Player, Double>> Players = new ArrayList<>();
+    private final List<Player> players = new ArrayList<>();
+    private final Standings standings = new Standings();
     private LocalDate date;
     private int NumberOfRounds;
 
@@ -24,22 +24,25 @@ public class Tournamant {
         this.Description = builder.Description;
         this.NumberOfRounds = builder.NumberOfRounds;
         this.date = builder.date;
-        this.Players.addAll(builder.Players);
+        for (Player player : builder.players) addPlayer(player);
     }
 
-    // Players.add might err
     public void addPlayer(Player player){
-        if (Players.contains(player)) throw new IllegalArgumentException("Player already registered");
-        Players.add({player, 0});
+        if (players.contains(player)) throw new IllegalArgumentException("Player already registered");
+        players.add(player);
+        standings.addPlayer(player);
     }
 
     public void removePlayer(Player player){
-        Players.remove(player);
+        players.remove(player);
+        standings.removePlayer(player);
     }
 
-    public List<Player> getPlayers(){ return Collections.unmodifiableList(Players); }
+    public List<Player> getPlayers(){ return Collections.unmodifiableList(players); }
 
-    public int getNumberOfPlayers(){ return Players.size(); }
+    public int getNumberOfPlayers(){ return players.size(); }
+
+    public Standings getStandings(){ return standings; }
 
     // GETTER + SETTER
     public String getName(){ return name; }
@@ -65,7 +68,7 @@ public class Tournamant {
     @Override
     public String toString(){
         return name + " (" + GameType + ") on " + date
-                + " | players: " + Players.size()
+                + " | players: " + players.size()
                 + " | rounds: " + NumberOfRounds
                 + (Description == null || Description.isEmpty() ? "" : "\n" + Description);
     }
