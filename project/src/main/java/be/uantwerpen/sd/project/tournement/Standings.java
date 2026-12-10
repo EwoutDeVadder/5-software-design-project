@@ -14,7 +14,7 @@ public class Standings {
     private final Map<Player, Double> points = new LinkedHashMap<>();
 
     public void addPlayer(Player player) {
-        if (points.containsKey(player)) throw new IllegalArgumentException("Player already in standings");
+        if (this.contains(player)) throw new IllegalArgumentException("Player already in standings");
         points.put(player, 0.0);
     }
 
@@ -27,12 +27,12 @@ public class Standings {
     }
 
     public void addPoints(Player player, double amount) {
-        if (!points.containsKey(player)) throw new IllegalArgumentException("Player not in standings");
+        if (!this.contains(player)) throw new IllegalArgumentException("Player not in standings");
         points.merge(player, amount, Double::sum);
     }
 
     public double getPoints(Player player) {
-        if (!points.containsKey(player)) throw new IllegalArgumentException("Player not in standings");
+        if (!this.contains(player)) throw new IllegalArgumentException("Player not in standings");
         return points.get(player);
     }
 
