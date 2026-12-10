@@ -15,7 +15,7 @@ import java.util.Set;
 public class Pairing {
 
     // Ronde 1: op rating, vanaf ronde 2: op punten in het toernooi
-    public List<Set<Player>> makeBrackets(Tournamant tournament, int round){
+    public List<Set<Player>> makeBrackets(Tournament tournament, int round){
         if (round < 1) throw new IllegalArgumentException("Round must be at least 1");
 
         if (round == 1) {
@@ -51,7 +51,7 @@ public class Pairing {
     private List<Set<Player>> divide(List<Player> ordered, Game gameType){
         int min = gameType.getPlayerMinCount();
         int max = gameType.getPlayerMaxCount();
-        int groupsize = ordered.size();
+        int groupSize = ordered.size();
 
         List<Integer> group = new ArrayList<>();
 
@@ -59,10 +59,10 @@ public class Pairing {
             throw new IllegalArgumentException("insufficient amount of players.");
         }
 
-        int amount_of_groups = (int) Math.ceil((double) groupsize /  max);
+        int amount_of_groups = (int) Math.ceil((double) groupSize /  max);
 
-        int base_amount = groupsize/amount_of_groups;
-        int rest = groupsize % amount_of_groups;
+        int base_amount = groupSize/amount_of_groups;
+        int rest = groupSize % amount_of_groups;
 
         // stel 5 spelers, min = 3 en max 4 dan onmogelijk om te verdelen
         if (base_amount < min) {

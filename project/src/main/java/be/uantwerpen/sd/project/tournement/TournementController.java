@@ -4,14 +4,13 @@ package be.uantwerpen.sd.project.tournement;
 import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.javafx.TournamentApplication;
 import be.uantwerpen.sd.project.players.Player;
-import javafx.event.ActionEvent;
 
 import java.util.List;
 
 /** Used to control the application {@link TournamentApplication}
  */
 public class TournementController {
-    Tournamant tournamant;
+    Tournament tournament;
 
     public TournementController(){}
 
@@ -19,11 +18,11 @@ public class TournementController {
         Builder b = new Builder();
         b.name(name);
         b.description(desc);
-        b.GameType = gametype;
+        b.gameType = gametype;
         b.players = players;
-        b.NumberOfRounds = rounds;
+        b.numberOfRounds = rounds;
 
-        tournamant = b.build();
+        tournament = b.build();
     }
 
     public void startTournament(){

@@ -5,7 +5,7 @@ import be.uantwerpen.sd.project.games.Rummikub;
 import be.uantwerpen.sd.project.players.Player;
 import be.uantwerpen.sd.project.tournement.Builder;
 import be.uantwerpen.sd.project.tournement.Pairing;
-import be.uantwerpen.sd.project.tournement.Tournamant;
+import be.uantwerpen.sd.project.tournement.Tournament;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -87,7 +87,7 @@ public class PairingUTest {
         assertEquals(List.of(4, 4), sizes(pairing.makeBrackets(players(8), new Rummikub())));
     }
 
-    private Tournamant chessTournament(List<Player> players){
+    private Tournament chessTournament(List<Player> players){
         Builder builder = new Builder().name("Test").gameType(new Chess()).numberOfRounds(3);
         for (Player p : players) builder.addPlayer(p);
         return builder.build();
@@ -97,7 +97,7 @@ public class PairingUTest {
     @DisplayName("Round 1: paired on rating")
     void roundOneOnRating(){
         List<Player> players = players(4);
-        Tournamant t = chessTournament(players);
+        Tournament t = chessTournament(players);
         t.getStandings().addPoints(players.get(0), 1.0); // punten tellen nog niet in ronde 1
 
         List<Set<Player>> brackets = pairing.makeBrackets(t, 1);
@@ -109,7 +109,7 @@ public class PairingUTest {
     @DisplayName("Round 2: paired on points, not on rating")
     void roundTwoOnPoints(){
         List<Player> players = players(4);
-        Tournamant t = chessTournament(players);
+        Tournament t = chessTournament(players);
         // de twee laagst gerate spelers wonnen ronde 1
         t.getStandings().addPoints(players.get(0), 1.0);
         t.getStandings().addPoints(players.get(1), 1.0);
@@ -124,7 +124,7 @@ public class PairingUTest {
     @DisplayName("Equal points: higher rating first")
     void equalPointsOnRating(){
         List<Player> players = players(4);
-        Tournamant t = chessTournament(players);
+        Tournament t = chessTournament(players);
         t.getStandings().addPoints(players.get(0), 1.0);
         t.getStandings().addPoints(players.get(1), 1.0);
         t.getStandings().addPoints(players.get(3), 1.0);
@@ -139,7 +139,7 @@ public class PairingUTest {
     @Test
     @DisplayName("Round < 1: exception")
     void invalidRound(){
-        Tournamant t = chessTournament(players(4));
+        Tournament t = chessTournament(players(4));
         assertThrows(IllegalArgumentException.class, () -> pairing.makeBrackets(t, 0));
     }
 

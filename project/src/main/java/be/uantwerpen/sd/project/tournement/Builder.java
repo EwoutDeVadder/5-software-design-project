@@ -9,10 +9,10 @@ import java.util.List;
 
 public class Builder {
     String name;
-    Game GameType;
-    String Description = "";
+    Game gameType;
+    String description = "";
     LocalDate date = LocalDate.now();
-    int NumberOfRounds = 1;
+    int numberOfRounds = 1;
     List<Player> players = new ArrayList<>();
 
     public Builder name(String name){
@@ -21,12 +21,12 @@ public class Builder {
     }
 
     public Builder gameType(Game gameType){
-        this.GameType = gameType;
+        this.gameType = gameType;
         return this;
     }
 
     public Builder description(String description){
-        this.Description = description;
+        this.description = description;
         return this;
     }
 
@@ -36,7 +36,7 @@ public class Builder {
     }
 
     public Builder numberOfRounds(int numberOfRounds){
-        this.NumberOfRounds = numberOfRounds;
+        this.numberOfRounds = numberOfRounds;
         return this;
     }
 
@@ -45,14 +45,14 @@ public class Builder {
         return this;
     }
 
-    public Tournamant build(){
+    public Tournament build(){
         if (name == null || name.isBlank())
             throw new IllegalStateException("Tournament needs a name");
-        if (GameType == null)
+        if (gameType == null)
             throw new IllegalStateException("Tournament needs a game type");
-        if (NumberOfRounds < 1)
+        if (numberOfRounds < 1)
             throw new IllegalStateException("Need at least 1 round");
 
-        return new Tournamant(this);
+        return new Tournament(this);
     }
 }
