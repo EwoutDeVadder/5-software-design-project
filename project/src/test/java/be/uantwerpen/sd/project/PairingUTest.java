@@ -1,7 +1,6 @@
 package be.uantwerpen.sd.project;
 
-import be.uantwerpen.sd.project.games.Chess;
-import be.uantwerpen.sd.project.games.Rummikub;
+import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.players.Player;
 import be.uantwerpen.sd.project.tournement.Builder;
 import be.uantwerpen.sd.project.tournement.Pairing;
@@ -38,21 +37,21 @@ public class PairingUTest {
     @Test
     @DisplayName("Chess, 4 players: 2 brackets of 2")
     void chessEven(){
-        assertEquals(List.of(2, 2), sizes(pairing.makeBrackets(players(4), new Chess())));
+        assertEquals(List.of(2, 2), sizes(pairing.makeBrackets(players(4), Game.chess())));
     }
 
     @Test
     @DisplayName("Chess, 5 players: can't be divided -> exception")
     void chessOdd(){
         assertThrows(IllegalArgumentException.class,
-                () -> pairing.makeBrackets(players(5), new Chess()));
+                () -> pairing.makeBrackets(players(5), Game.chess()));
     }
 
     @Test
     @DisplayName("Every player is placed in exactly one bracket")
     void everyonePlaced(){
         List<Player> players = players(9);
-        List<Set<Player>> brackets = pairing.makeBrackets(players, new Rummikub());
+        List<Set<Player>> brackets = pairing.makeBrackets(players, Game.rummikub());
 
         for (Player p : players) {
             assertEquals(1, brackets.stream().filter(b -> b.contains(p)).count());
@@ -63,7 +62,7 @@ public class PairingUTest {
     @DisplayName("Brackets are grouped by rating, highest first")
     void groupedByRating(){
         List<Player> players = players(4);
-        List<Set<Player>> brackets = pairing.makeBrackets(players, new Chess());
+        List<Set<Player>> brackets = pairing.makeBrackets(players, Game.chess());
 
         assertEquals(Set.of(players.get(3), players.get(2)), brackets.get(0));
         assertEquals(Set.of(players.get(1), players.get(0)), brackets.get(1));
@@ -72,23 +71,23 @@ public class PairingUTest {
     @Test
     @DisplayName("Rummikub (2-4), 5 players: 3 + 2 instead of 4 + 1")
     void rummikubFive(){
-        assertEquals(List.of(3, 2), sizes(pairing.makeBrackets(players(5), new Rummikub())));
+        assertEquals(List.of(3, 2), sizes(pairing.makeBrackets(players(5), Game.rummikub())));
     }
 
     @Test
     @DisplayName("Rummikub (2-4), 9 players: 3 + 3 + 3")
     void rummikubNine(){
-        assertEquals(List.of(3, 3, 3), sizes(pairing.makeBrackets(players(9), new Rummikub())));
+        assertEquals(List.of(3, 3, 3), sizes(pairing.makeBrackets(players(9), Game.rummikub())));
     }
 
     @Test
     @DisplayName("Rummikub (2-4), 8 players: 4 + 4")
     void rummikubEight(){
-        assertEquals(List.of(4, 4), sizes(pairing.makeBrackets(players(8), new Rummikub())));
+        assertEquals(List.of(4, 4), sizes(pairing.makeBrackets(players(8), Game.rummikub())));
     }
 
     private Tournament chessTournament(List<Player> players){
-        Builder builder = new Builder().name("Test").gameType(new Chess()).numberOfRounds(3);
+        Builder builder = new Builder().name("Test").gameType(Game.chess()).numberOfRounds(3);
         for (Player p : players) builder.addPlayer(p);
         return builder.build();
     }
@@ -147,8 +146,8 @@ public class PairingUTest {
     @DisplayName("Too few players: exception")
     void tooFewPlayers(){
         assertThrows(IllegalArgumentException.class,
-                () -> pairing.makeBrackets(players(1), new Chess()));
+                () -> pairing.makeBrackets(players(1), Game.chess()));
         assertThrows(IllegalArgumentException.class,
-                () -> pairing.makeBrackets(players(0), new Chess()));
+                () -> pairing.makeBrackets(players(0), Game.chess()));
     }
 }

@@ -1,40 +1,31 @@
 package be.uantwerpen.sd.project.games;
 
-import be.uantwerpen.sd.project.players.Player;
-
-import java.util.Optional;
-import java.util.Set;
-
-// Implements A facade pattern for the games
+// Thread-safe singleton that hands out the predefined game types
 public class GameInterface {
 
-    private static volatile GameInterface Instance;
+    private static volatile GameInterface instance;
     private GameInterface() {}
 
     public static GameInterface getInstance() {
-        if (Instance == null) {
+        if (instance == null) {
             synchronized (GameInterface.class) {
-                if(Instance == null) {
-                    Instance = new GameInterface();
+                if (instance == null) {
+                    instance = new GameInterface();
                 }
             }
         }
-        return Instance;
+        return instance;
     }
 
     public Game createGame(String gameName){
-        switch(gameName.toLowerCase().strip()){
+        switch (gameName.toLowerCase().strip()) {
             case "chess":
-                return new Chess();
+                return Game.chess();
             case "rummikub":
-                return new Rummikub();
+                return Game.rummikub();
             default:
-                return null;
+                throw new IllegalArgumentException("Unknown game type: " + gameName);
         }
-    }
-
-    public Player playGame(Game game, Set<Player> bracket){
-        return game.playGame(bracket);
     }
 
     public String name(Game game){
@@ -55,9 +46,5 @@ public class GameInterface {
 
     public int playerCountRange(Game game){
         return game.getPlayerMaxCount() - game.getPlayerMinCount();
-    }
-
-    public double getScoring(Game game){
-        return game.scoring();
     }
 }

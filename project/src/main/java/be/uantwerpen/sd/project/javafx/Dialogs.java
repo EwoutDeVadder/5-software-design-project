@@ -26,4 +26,13 @@ final class Dialogs {
             throw new IllegalArgumentException(field + " must be a whole number");
         }
     }
+
+    /** Parses a decimal number from a text field; both "0.5" and "0,5" are accepted. */
+    static double parseDouble(String text, String field) {
+        try {
+            return Double.parseDouble(text.strip().replace(',', '.'));
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(field + " must be a number");
+        }
+    }
 }

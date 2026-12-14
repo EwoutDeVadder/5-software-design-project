@@ -1,33 +1,37 @@
 package be.uantwerpen.sd.project.javafx;
 
 import be.uantwerpen.sd.project.players.Player;
+import be.uantwerpen.sd.project.players.PlayerController;
 import be.uantwerpen.sd.project.players.PlayerListController;
+import be.uantwerpen.sd.project.players.PlayerView;
 import be.uantwerpen.sd.project.tournement.TournementController;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
-/** Players tab: table with all players and a form to add, edit or delete one. */
-public class PlayersView extends BorderPane implements Refreshable {
+/**
+ * Players tab: the table with all players (PlayerListController) next to the form of one player.
+ * That form is the MVC triple Player - PlayerView - PlayerController.
+ */
+public class PlayersListView extends BorderPane implements Refreshable {
     private final PlayerListController players;
     private final TournementController tournaments;
 
     private final TableView<Player> table = new TableView<>();
-    private final TextField nameField = new TextField();
-    private final TextField ratingField = new TextField();
-    private final TextField ageField = new TextField();
-    private final TextArea descriptionArea = new TextArea();
-    private final Button addButton = new Button("Add");
-    private final Button saveButton = new Button("Save changes");
-    private final Button deleteButton = new Button("Delete");
-    private final Button clearButton = new Button("New");
 
-    public PlayersView(PlayerListController players, TournementController tournaments) {
+    // MVC of one player: the selected player is the model
+    private final PlayerView playerView = new PlayerView();
+    private final PlayerController playerController = new PlayerController(null, playerView);
+
+    private final Button newButton = new Button("New");
+    private final Button addButton = new Button("Add");
+    private final Button deleteButton = new Button("Delete");
+
+    public PlayersListView(PlayerListController players, TournementController tournaments) {
         this.players = players;
         this.tournaments = tournaments;
 
@@ -36,13 +40,14 @@ public class PlayersView extends BorderPane implements Refreshable {
         setRight(buildForm());
         setPadding(new Insets(10));
 
-        table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> showPlayer(selected));
+        table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> select(selected));
+        playerController.setOnSaved(table::refresh);
+        newButton.setOnAction(e -> table.getSelectionModel().clearSelection());
         addButton.setOnAction(e -> onAdd());
-        saveButton.setOnAction(e -> onSave());
         deleteButton.setOnAction(e -> onDelete());
-        clearButton.setOnAction(e -> table.getSelectionModel().clearSelection());
 
         refresh();
+        select(null);
     }
 
     private void buildTable() {
@@ -68,56 +73,26 @@ public class PlayersView extends BorderPane implements Refreshable {
     }
 
     private VBox buildForm() {
-        GridPane grid = new GridPane();
-        grid.setHgap(8);
-        grid.setVgap(8);
-        grid.addRow(0, new Label("Name"), nameField);
-        grid.addRow(1, new Label("Rating"), ratingField);
-        grid.addRow(2, new Label("Age"), ageField);
-        grid.addRow(3, new Label("Description"), descriptionArea);
-        descriptionArea.setPrefRowCount(4);
-        descriptionArea.setWrapText(true);
-        descriptionArea.setPrefWidth(220);
-
-        HBox buttons = new HBox(8, clearButton, addButton, saveButton, deleteButton);
-        VBox form = new VBox(12, new Label("Player"), grid, buttons);
+        VBox form = new VBox(12, playerView, new HBox(8, newButton, addButton, deleteButton));
         form.setPadding(new Insets(0, 0, 0, 12));
-        showPlayer(null);
         return form;
     }
 
-    private void showPlayer(Player player) {
-        boolean selected = player != null;
-        nameField.setText(selected ? player.getName() : "");
-        ratingField.setText(selected ? String.valueOf(player.getRating()) : "");
-        ageField.setText(selected ? String.valueOf(player.getAge()) : "");
-        descriptionArea.setText(selected && player.getDescription() != null ? player.getDescription() : "");
-        addButton.setDisable(selected);
-        saveButton.setDisable(!selected);
-        deleteButton.setDisable(!selected);
+    // the selected player becomes the model of the PlayerController
+    private void select(Player player) {
+        playerController.setModel(player);
+        addButton.setDisable(player != null);
+        deleteButton.setDisable(player == null);
     }
 
     private void onAdd() {
         try {
-            Player player = players.addPlayer(nameField.getText(),
-                    Dialogs.parseInt(ratingField.getText(), "Rating"),
-                    Dialogs.parseInt(ageField.getText(), "Age"),
-                    descriptionArea.getText());
+            Player player = players.addPlayer(playerView.getNameInput(),
+                    Dialogs.parseInt(playerView.getRatingInput(), "Rating"),
+                    Dialogs.parseInt(playerView.getAgeInput(), "Age"),
+                    playerView.getDescriptionInput());
             refresh();
             table.getSelectionModel().select(player);
-        } catch (IllegalArgumentException e) {
-            Dialogs.error(e.getMessage());
-        }
-    }
-
-    private void onSave() {
-        Player player = table.getSelectionModel().getSelectedItem();
-        try {
-            players.updatePlayer(player, nameField.getText(),
-                    Dialogs.parseInt(ratingField.getText(), "Rating"),
-                    Dialogs.parseInt(ageField.getText(), "Age"),
-                    descriptionArea.getText());
-            table.refresh();
         } catch (IllegalArgumentException e) {
             Dialogs.error(e.getMessage());
         }
@@ -133,6 +108,8 @@ public class PlayersView extends BorderPane implements Refreshable {
 
     @Override
     public void refresh() {
+        Player selected = table.getSelectionModel().getSelectedItem();
         table.getItems().setAll(players.getPlayers());
+        if (selected != null && table.getItems().contains(selected)) table.getSelectionModel().select(selected);
     }
 }

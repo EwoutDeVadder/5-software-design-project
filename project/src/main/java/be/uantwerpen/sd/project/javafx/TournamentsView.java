@@ -1,6 +1,7 @@
 package be.uantwerpen.sd.project.javafx;
 
 import be.uantwerpen.sd.project.games.Game;
+import be.uantwerpen.sd.project.games.GameTypeController;
 import be.uantwerpen.sd.project.players.Player;
 import be.uantwerpen.sd.project.players.PlayerListController;
 import be.uantwerpen.sd.project.tournement.Tournament;
@@ -18,6 +19,7 @@ import java.util.Set;
 public class TournamentsView extends BorderPane implements Refreshable {
     private final TournementController controller;
     private final PlayerListController players;
+    private final GameTypeController gameTypes;
 
     // list
     private final ListView<Tournament> list = new ListView<>();
@@ -44,9 +46,11 @@ public class TournamentsView extends BorderPane implements Refreshable {
     private final Button pairingsButton = new Button("Show round 1 pairings");
     private final TextArea pairingsArea = new TextArea();
 
-    public TournamentsView(TournementController controller, PlayerListController players) {
+    public TournamentsView(TournementController controller, PlayerListController players,
+                           GameTypeController gameTypes) {
         this.controller = controller;
         this.players = players;
+        this.gameTypes = gameTypes;
 
         setLeft(buildList());
         setCenter(buildDetails());
@@ -248,7 +252,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
     public void refresh() {
         Tournament current = selected();
         list.getItems().setAll(controller.getTournaments());
-        gameBox.getItems().setAll(controller.getGameTypes());
+        gameBox.getItems().setAll(gameTypes.getGameTypes());
         if (current != null && list.getItems().contains(current)) {
             list.getSelectionModel().select(current);
             showPlayers(current);

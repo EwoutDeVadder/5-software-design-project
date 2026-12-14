@@ -6,9 +6,6 @@ public class Player {
     private String description;
     private int age;
 
-    //extra
-    //private double scoring;
-
     //GETTERS
     public String getName() {
         return name;

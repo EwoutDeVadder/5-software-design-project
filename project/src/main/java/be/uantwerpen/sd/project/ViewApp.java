@@ -1,5 +1,6 @@
 package be.uantwerpen.sd.project;
 
+import be.uantwerpen.sd.project.games.GameTypeController;
 import be.uantwerpen.sd.project.javafx.TournamentApplication;
 import be.uantwerpen.sd.project.players.PlayerListController;
 import be.uantwerpen.sd.project.tournement.TournementController;
@@ -13,9 +14,10 @@ public class ViewApp extends Application {
     public void start(Stage stage) {
         PlayerListController players = new PlayerListController();
         TournementController tournaments = new TournementController();
+        GameTypeController gameTypes = new GameTypeController(tournaments);
         addSampleData(players);
 
-        TournamentApplication app = new TournamentApplication(tournaments, players);
+        TournamentApplication app = new TournamentApplication(tournaments, players, gameTypes);
         Scene scene = new Scene(app, 1000, 650);   // content, width, height
 
         stage.setTitle("Tournament Manager");

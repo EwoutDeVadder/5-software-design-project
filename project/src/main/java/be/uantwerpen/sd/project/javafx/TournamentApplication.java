@@ -1,5 +1,6 @@
 package be.uantwerpen.sd.project.javafx;
 
+import be.uantwerpen.sd.project.games.GameTypeController;
 import be.uantwerpen.sd.project.players.PlayerListController;
 import be.uantwerpen.sd.project.tournement.TournementController;
 import javafx.scene.control.Tab;
@@ -9,11 +10,12 @@ import javafx.scene.layout.BorderPane;
 /** Main window: one tab per screen. Every tab reloads its data when it is opened. */
 public class TournamentApplication extends BorderPane {
 
-    public TournamentApplication(TournementController tournaments, PlayerListController players) {
+    public TournamentApplication(TournementController tournaments, PlayerListController players,
+                                 GameTypeController gameTypes) {
         TabPane tabs = new TabPane(
-                tab("Players", new PlayersView(players, tournaments)),
-                tab("Game types", new GameTypesView(tournaments)),
-                tab("Tournaments", new TournamentsView(tournaments, players)));
+                tab("Players", new PlayersListView(players, tournaments)),
+                tab("Game types", new GameTypesView(gameTypes)),
+                tab("Tournaments", new TournamentsView(tournaments, players, gameTypes)));
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         setCenter(tabs);
     }

@@ -2,7 +2,6 @@ package be.uantwerpen.sd.project.tournement;
 
 
 import be.uantwerpen.sd.project.games.Game;
-import be.uantwerpen.sd.project.games.GameInterface;
 import be.uantwerpen.sd.project.javafx.TournamentApplication;
 import be.uantwerpen.sd.project.players.Player;
 
@@ -16,15 +15,6 @@ import java.util.Set;
  */
 public class TournementController {
     private final List<Tournament> tournaments = new ArrayList<>();
-    private final List<Game> gameTypes = new ArrayList<>();
-
-    public TournementController(){
-        GameInterface games = GameInterface.getInstance();
-        gameTypes.add(games.createGame("chess"));
-        gameTypes.add(games.createGame("rummikub"));
-    }
-
-    public List<Game> getGameTypes(){ return Collections.unmodifiableList(gameTypes); }
 
     public List<Tournament> getTournaments(){ return Collections.unmodifiableList(tournaments); }
 
@@ -67,6 +57,14 @@ public class TournementController {
         for (Tournament tournament : tournaments) {
             if (tournament.getPlayers().contains(player)) tournament.removePlayer(player);
         }
+    }
+
+    /** True if at least one tournament is played with this game type. */
+    public boolean isGameTypeUsed(Game gameType){
+        for (Tournament tournament : tournaments) {
+            if (tournament.getGameType() == gameType) return true;
+        }
+        return false;
     }
 
     /** Brackets for the first round (by rating). */
