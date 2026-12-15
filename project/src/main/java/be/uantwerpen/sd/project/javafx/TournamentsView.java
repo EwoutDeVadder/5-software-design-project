@@ -7,6 +7,7 @@ import be.uantwerpen.sd.project.players.PlayerListController;
 import be.uantwerpen.sd.project.tournement.Tournament;
 import be.uantwerpen.sd.project.tournement.TournementController;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
@@ -15,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/** Tournaments tab: list of tournaments, their details, their players and the first-round pairings. */
+/** Tournaments tab: list of tournaments, their details, their players, the pairings and playing the rounds. */
 public class TournamentsView extends BorderPane implements Refreshable {
     private final TournementController controller;
     private final PlayerListController players;
@@ -42,8 +43,10 @@ public class TournamentsView extends BorderPane implements Refreshable {
     private final Button addPlayerButton = new Button("Add");
     private final Button removePlayerButton = new Button("Remove selected");
 
-    // pairings
-    private final Button pairingsButton = new Button("Show round 1 pairings");
+    // pairings and playing
+    private final Button pairingsButton = new Button("Make pairings");
+    private final ComboBox<String> strategyBox = new ComboBox<>();
+    private final Button playButton = new Button("Play round");
     private final TextArea pairingsArea = new TextArea();
 
     public TournamentsView(TournementController controller, PlayerListController players,
@@ -64,6 +67,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
         addPlayerButton.setOnAction(e -> onAddPlayer());
         removePlayerButton.setOnAction(e -> onRemovePlayer());
         pairingsButton.setOnAction(e -> onPairings());
+        playButton.setOnAction(e -> onPlay());
 
         refresh();
         showTournament(null);
@@ -109,8 +113,16 @@ public class TournamentsView extends BorderPane implements Refreshable {
         registered.setPrefHeight(180);
         registered.setPlaceholder(new Label("No players in this tournament"));
 
+        // the controller knows which strategies exist; the view only shows their names
+        strategyBox.getItems().setAll(controller.getStrategyNames());
+        strategyBox.setPromptText("Choose a strategy");
+        strategyBox.getSelectionModel().selectFirst();
+
         pairingsArea.setEditable(false);
-        pairingsArea.setPrefRowCount(6);
+        pairingsArea.setPrefRowCount(8);
+
+        HBox playRow = new HBox(8, new Label("Strategy"), strategyBox, playButton);
+        playRow.setAlignment(Pos.CENTER_LEFT);
 
         VBox content = new VBox(12,
                 section("Details"), form, new HBox(8, createButton, saveButton),
@@ -118,7 +130,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
                 section("Players"), infoLabel, registered,
                 new HBox(8, availableBox, addPlayerButton, removePlayerButton),
                 new Separator(),
-                section("Pairings"), pairingsButton, pairingsArea);
+                section("Pairings"), pairingsButton, playRow, pairingsArea);
         content.setPadding(new Insets(0, 8, 8, 0));
 
         ScrollPane scroll = new ScrollPane(content);
@@ -147,10 +159,9 @@ public class TournamentsView extends BorderPane implements Refreshable {
         availableBox.setDisable(!selected);
         addPlayerButton.setDisable(!selected);
         removePlayerButton.setDisable(!selected);
-        pairingsButton.setDisable(!selected);
-        pairingsArea.clear();
 
         showPlayers(t);
+        showPairings(t);
     }
 
     private void showPlayers(Tournament t) {
@@ -171,6 +182,35 @@ public class TournamentsView extends BorderPane implements Refreshable {
         infoLabel.setText(t.getNumberOfPlayers() + " players · " + game.getName()
                 + " is played with " + GameTypesView.playerRange(game) + " players per match · "
                 + t.getNumberOfRounds() + " round(s) on " + t.getDate());
+    }
+
+    /** Shows pairings that are waiting to be played (if any) and sets the state of the buttons. */
+    private void showPairings(Tournament t) {
+        boolean pending = t != null && t.hasUnplayedPairings();
+        pairingsArea.setText(pending ? describe(t, t.getBrackets(), null) : "");
+        pairingsButton.setDisable(t == null);
+        strategyBox.setDisable(t == null);
+        playButton.setDisable(!pending);   // only a round with pairings can be played
+    }
+
+    /** One line per match; with winners the result is added behind each match. */
+    private static String describe(Tournament t, List<Set<Player>> brackets, List<Player> winners) {
+        StringBuilder text = new StringBuilder();
+        text.append("Round ").append(t.getCurrentRound())
+                .append(" of ").append(t.getNumberOfRounds()).append('\n');
+        for (int i = 0; i < brackets.size(); i++) {
+            text.append("Match ").append(i + 1).append(": ");
+            text.append(String.join("  vs  ", brackets.get(i).stream()
+                    .sorted(Comparator.comparingInt(Player::getRating).reversed())
+                    .map(p -> p.getName() + " (" + p.getRating() + ")")
+                    .toList()));
+            if (winners != null) {
+                Player winner = winners.get(i);
+                text.append("   →   winner: ").append(winner == null ? "none" : winner.getName());
+            }
+            text.append('\n');
+        }
+        return text.toString();
     }
 
     private Tournament selected() {
@@ -218,7 +258,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
         if (player == null) return;
         controller.addPlayer(selected(), player);
         showPlayers(selected());
-        pairingsArea.clear();
+        showPairings(selected());   // unplayed pairings were thrown away by the tournament
     }
 
     private void onRemovePlayer() {
@@ -226,25 +266,30 @@ public class TournamentsView extends BorderPane implements Refreshable {
         if (player == null) return;
         controller.removePlayer(selected(), player);
         showPlayers(selected());
-        pairingsArea.clear();
+        showPairings(selected());
     }
 
     private void onPairings() {
+        Tournament t = selected();
         try {
-            List<Set<Player>> brackets = controller.makeFirstRoundPairings(selected());
-            StringBuilder text = new StringBuilder();
-            for (int i = 0; i < brackets.size(); i++) {
-                text.append("Match ").append(i + 1).append(": ");
-                text.append(String.join("  vs  ", brackets.get(i).stream()
-                        .sorted(Comparator.comparingInt(Player::getRating).reversed())
-                        .map(p -> p.getName() + " (" + p.getRating() + ")")
-                        .toList()));
-                text.append('\n');
-            }
-            pairingsArea.setText(text.toString());
-        } catch (IllegalArgumentException e) {
-            pairingsArea.clear();
+            List<Set<Player>> brackets = controller.makePairings(t);
+            pairingsArea.setText(describe(t, brackets, null));
+            playButton.setDisable(false);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            showPairings(t);
             Dialogs.error("Cannot make pairings: " + e.getMessage());
+        }
+    }
+
+    private void onPlay() {
+        Tournament t = selected();
+        try {
+            List<Set<Player>> brackets = t.getBrackets();   // the brackets that are about to be played
+            List<Player> winners = controller.playBrackets(t, strategyBox.getValue());
+            pairingsArea.setText(describe(t, brackets, winners));
+            playButton.setDisable(true);   // this round is done; "Make pairings" starts the next one
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            Dialogs.error("Cannot play the round: " + e.getMessage());
         }
     }
 

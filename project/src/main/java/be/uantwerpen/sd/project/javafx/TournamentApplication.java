@@ -12,6 +12,9 @@ public class TournamentApplication extends BorderPane {
 
     public TournamentApplication(TournementController tournaments, PlayerListController players,
                                  GameTypeController gameTypes) {
+        // the controller can now ask the user for a match winner through a pop-up
+        tournaments.setWinnerPrompt(Dialogs::choosePlayer);
+
         TabPane tabs = new TabPane(
                 tab("Players", new PlayersListView(players, tournaments)),
                 tab("Game types", new GameTypesView(gameTypes)),

@@ -2,11 +2,13 @@ package be.uantwerpen.sd.project.tournement;
 
 import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.players.Player;
+import be.uantwerpen.sd.project.tournement.brackets.BracketStrategy;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 
 public class Tournament {
 
@@ -14,9 +16,16 @@ public class Tournament {
     private Game gameType;
     private String description;
     private final List<Player> players = new ArrayList<>();
+    private List<Set<Player>> brackets;
+    private boolean bracketsPlayed;   // true once the brackets of the current round have been played
     private final Standings standings = new Standings();
+    private final Pairing pairing = new Pairing();
     private LocalDate date;
+
+    private int currentRound = 0;
     private int numberOfRounds;
+
+    private BracketStrategy strategy;
 
     Tournament(Builder builder){
         this.name = builder.name;
@@ -31,11 +40,13 @@ public class Tournament {
         if (players.contains(player)) throw new IllegalArgumentException("Player already registered");
         players.add(player);
         standings.addPlayer(player);
+        discardUnplayedPairings();
     }
 
     public void removePlayer(Player player){
         players.remove(player);
         standings.removePlayer(player);
+        discardUnplayedPairings();
     }
 
     public List<Player> getPlayers(){ return Collections.unmodifiableList(players); }
@@ -52,7 +63,10 @@ public class Tournament {
     public void setDescription(String description){ this.description = description; }
 
     public Game getGameType(){ return gameType; }
-    public void setGameType(Game gameType){ this.gameType = gameType; }
+    public void setGameType(Game gameType){
+        if (this.gameType != gameType) discardUnplayedPairings(); // match size may have changed
+        this.gameType = gameType;
+    }
 
     public LocalDate getDate(){ return date; }
     public void setDate(LocalDate date){ this.date = date; }
@@ -63,6 +77,62 @@ public class Tournament {
         this.numberOfRounds = NumberOfRounds;
     }
 
+    /** The round that is being played or was played last (0 = no round started yet). */
+    public int getCurrentRound(){ return currentRound; }
+
+    // ROUNDS
+
+    /** True if pairings were made for the current round but the matches were not played yet. */
+    public boolean hasUnplayedPairings(){
+        return brackets != null && !bracketsPlayed;
+    }
+
+    /** The brackets of the current round (empty if no round has been started). */
+    public List<Set<Player>> getBrackets(){
+        return brackets == null ? List.of() : Collections.unmodifiableList(brackets);
+    }
+
+    /**
+     * Makes the pairings of the next round. While the current round is still unplayed
+     * the same brackets are returned again, so clicking twice does not skip a round.
+     */
+    public List<Set<Player>> makePairings() {
+        if (hasUnplayedPairings()) return getBrackets();
+        if (currentRound >= numberOfRounds) {
+            throw new IllegalStateException("All " + numberOfRounds + " round(s) have already been played");
+        }
+        // build first: if this throws (e.g. too few players), the round counter must not move
+        List<Set<Player>> made = pairing.makeBrackets(this, currentRound + 1);
+        currentRound++;
+        brackets = made;
+        bracketsPlayed = false;
+        return getBrackets();
+    }
+
+    /**
+     * Plays every bracket of the current round with the chosen strategy.
+     * @return the winner of each bracket, in the same order as {@link #getBrackets()}
+     */
+    public List<Player> playBrackets(){
+        if (strategy == null) throw new IllegalStateException("Choose a strategy first");
+        if (!hasUnplayedPairings()) throw new IllegalStateException("Make the pairings first");
+        List<Player> winners = new ArrayList<>();
+        for (Set<Player> bracket : brackets) winners.add(strategy.playBracket(bracket));
+        bracketsPlayed = true;
+        return winners;
+    }
+
+    public void bracketStrategy(BracketStrategy newStrategy){
+        this.strategy = newStrategy;
+    }
+
+    // pairings that were not played yet are outdated as soon as the players or game type change
+    private void discardUnplayedPairings(){
+        if (hasUnplayedPairings()) {
+            brackets = null;
+            currentRound--;
+        }
+    }
 
     // TO_STRING
     @Override
