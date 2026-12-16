@@ -4,19 +4,22 @@ import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.games.GameTypeController;
 import be.uantwerpen.sd.project.players.Player;
 import be.uantwerpen.sd.project.players.PlayerListController;
+import be.uantwerpen.sd.project.tournement.Standings;
 import be.uantwerpen.sd.project.tournement.Tournament;
 import be.uantwerpen.sd.project.tournement.TournementController;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/** Tournaments tab: list of tournaments, their details, their players, the pairings and playing the rounds. */
+/** Tournaments tab: list of tournaments, their details, their players, the pairings, playing the rounds and the standings. */
 public class TournamentsView extends BorderPane implements Refreshable {
     private final TournementController controller;
     private final PlayerListController players;
@@ -48,6 +51,10 @@ public class TournamentsView extends BorderPane implements Refreshable {
     private final ComboBox<String> strategyBox = new ComboBox<>();
     private final Button playButton = new Button("Play round");
     private final TextArea pairingsArea = new TextArea();
+
+    // standings (scores), visible during and after the tournament
+    private final Label standingsInfo = new Label();
+    private final TableView<StandingRow> standingsTable = new TableView<>();
 
     public TournamentsView(TournementController controller, PlayerListController players,
                            GameTypeController gameTypes) {
@@ -121,6 +128,8 @@ public class TournamentsView extends BorderPane implements Refreshable {
         pairingsArea.setEditable(false);
         pairingsArea.setPrefRowCount(8);
 
+        buildStandingsTable();
+
         HBox playRow = new HBox(8, new Label("Strategy"), strategyBox, playButton);
         playRow.setAlignment(Pos.CENTER_LEFT);
 
@@ -130,12 +139,39 @@ public class TournamentsView extends BorderPane implements Refreshable {
                 section("Players"), infoLabel, registered,
                 new HBox(8, availableBox, addPlayerButton, removePlayerButton),
                 new Separator(),
-                section("Pairings"), pairingsButton, playRow, pairingsArea);
+                section("Pairings"), pairingsButton, playRow, pairingsArea,
+                new Separator(),
+                section("Standings"), standingsInfo, standingsTable);
         content.setPadding(new Insets(0, 8, 8, 0));
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         return scroll;
+    }
+
+    private void buildStandingsTable() {
+        TableColumn<StandingRow, String> rank = new TableColumn<>("Rank");
+        rank.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().rank())));
+        rank.setPrefWidth(60);
+
+        TableColumn<StandingRow, String> name = new TableColumn<>("Player");
+        name.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
+        name.setPrefWidth(200);
+
+        TableColumn<StandingRow, String> rating = new TableColumn<>("Rating");
+        rating.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().rating())));
+        rating.setPrefWidth(80);
+
+        TableColumn<StandingRow, String> points = new TableColumn<>("Points");
+        points.setCellValueFactory(c -> new SimpleStringProperty(formatPoints(c.getValue().points())));
+        points.setPrefWidth(80);
+
+        standingsTable.getColumns().add(rank);
+        standingsTable.getColumns().add(name);
+        standingsTable.getColumns().add(rating);
+        standingsTable.getColumns().add(points);
+        standingsTable.setPlaceholder(new Label("No players in this tournament"));
+        standingsTable.setPrefHeight(220);
     }
 
     private static Label section(String text) {
@@ -162,6 +198,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
 
         showPlayers(t);
         showPairings(t);
+        showStandings(t);
     }
 
     private void showPlayers(Tournament t) {
@@ -193,6 +230,31 @@ public class TournamentsView extends BorderPane implements Refreshable {
         playButton.setDisable(!pending);   // only a round with pairings can be played
     }
 
+    /** Fills the standings table: most points first, equal points share a rank. */
+    private void showStandings(Tournament t) {
+        if (t == null) {
+            standingsInfo.setText("Create or select a tournament to see its standings.");
+            standingsTable.getItems().clear();
+            return;
+        }
+        Standings standings = t.getStandings();
+        List<StandingRow> rows = new ArrayList<>();
+        int rank = 0;
+        int position = 0;
+        double previousPoints = Double.NaN;
+        for (Player player : standings.getRanking()) {
+            position++;
+            double points = standings.getPoints(player);
+            if (position == 1 || Double.compare(points, previousPoints) != 0) rank = position;
+            previousPoints = points;
+            rows.add(new StandingRow(rank, player.getName(), player.getRating(), points));
+        }
+        standingsTable.getItems().setAll(rows);
+
+        int played = t.hasUnplayedPairings() ? t.getCurrentRound() - 1 : t.getCurrentRound();
+        standingsInfo.setText("After " + played + " of " + t.getNumberOfRounds() + " round(s) played");
+    }
+
     /** One line per match; with winners the result is added behind each match. */
     private static String describe(Tournament t, List<Set<Player>> brackets, List<Player> winners) {
         StringBuilder text = new StringBuilder();
@@ -211,6 +273,11 @@ public class TournamentsView extends BorderPane implements Refreshable {
             text.append('\n');
         }
         return text.toString();
+    }
+
+    // 1.0 -> "1", 0.5 -> "0.5"
+    private static String formatPoints(double points) {
+        return points == Math.rint(points) ? String.valueOf((long) points) : String.valueOf(points);
     }
 
     private Tournament selected() {
@@ -259,6 +326,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
         controller.addPlayer(selected(), player);
         showPlayers(selected());
         showPairings(selected());   // unplayed pairings were thrown away by the tournament
+        showStandings(selected());
     }
 
     private void onRemovePlayer() {
@@ -267,6 +335,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
         controller.removePlayer(selected(), player);
         showPlayers(selected());
         showPairings(selected());
+        showStandings(selected());
     }
 
     private void onPairings() {
@@ -275,6 +344,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
             List<Set<Player>> brackets = controller.makePairings(t);
             pairingsArea.setText(describe(t, brackets, null));
             playButton.setDisable(false);
+            showStandings(t);   // the "rounds played" text changes when a new round is started
         } catch (IllegalArgumentException | IllegalStateException e) {
             showPairings(t);
             Dialogs.error("Cannot make pairings: " + e.getMessage());
@@ -288,6 +358,7 @@ public class TournamentsView extends BorderPane implements Refreshable {
             List<Player> winners = controller.playBrackets(t, strategyBox.getValue());
             pairingsArea.setText(describe(t, brackets, winners));
             playButton.setDisable(true);   // this round is done; "Make pairings" starts the next one
+            showStandings(t);              // the points of this round are now in the standings
         } catch (IllegalArgumentException | IllegalStateException e) {
             Dialogs.error("Cannot play the round: " + e.getMessage());
         }
@@ -301,10 +372,14 @@ public class TournamentsView extends BorderPane implements Refreshable {
         if (current != null && list.getItems().contains(current)) {
             list.getSelectionModel().select(current);
             showPlayers(current);
+            showStandings(current);
         } else {
             list.getSelectionModel().clearSelection();
         }
     }
+
+    /** One line of the standings table. */
+    private record StandingRow(int rank, String name, int rating, double points) {}
 
     private static class PlayerCell extends ListCell<Player> {
         @Override

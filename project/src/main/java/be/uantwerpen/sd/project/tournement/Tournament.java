@@ -110,16 +110,43 @@ public class Tournament {
     }
 
     /**
-     * Plays every bracket of the current round with the chosen strategy.
+     * Plays every bracket of the current round with the chosen strategy and
+     * adds the points of the results to the standings.
      * @return the winner of each bracket, in the same order as {@link #getBrackets()}
+     *         (null for a bracket that ended in a draw)
      */
     public List<Player> playBrackets(){
         if (strategy == null) throw new IllegalStateException("Choose a strategy first");
         if (!hasUnplayedPairings()) throw new IllegalStateException("Make the pairings first");
+
+        // first collect every result: if a strategy fails halfway, no points are given out
         List<Player> winners = new ArrayList<>();
-        for (Set<Player> bracket : brackets) winners.add(strategy.playBracket(bracket));
+        for (Set<Player> bracket : brackets) {
+            Player winner = strategy.playBracket(bracket);
+            if (winner != null && !bracket.contains(winner)) {
+                throw new IllegalStateException(winner.getName() + " is not part of this match");
+            }
+            winners.add(winner);
+        }
+
+        // only now that the whole round is played, the points are added
+        for (int i = 0; i < brackets.size(); i++) {
+            awardPoints(brackets.get(i), winners.get(i));
+        }
+
         bracketsPlayed = true;
         return winners;
+    }
+
+    // winner gets the win points, the others the lose points; no winner (null) = draw for everybody
+    private void awardPoints(Set<Player> bracket, Player winner){
+        for (Player player : bracket) {
+            double points;
+            if (winner == null) points = gameType.getPointsDraw();
+            else if (player.equals(winner)) points = gameType.getPointsWin();
+            else points = gameType.getPointsLose();
+            standings.addPoints(player, points);
+        }
     }
 
     public void bracketStrategy(BracketStrategy newStrategy){
