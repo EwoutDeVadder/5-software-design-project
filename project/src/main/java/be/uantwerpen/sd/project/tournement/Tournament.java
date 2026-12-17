@@ -3,12 +3,10 @@ package be.uantwerpen.sd.project.tournement;
 import be.uantwerpen.sd.project.games.Game;
 import be.uantwerpen.sd.project.players.Player;
 import be.uantwerpen.sd.project.tournement.brackets.BracketStrategy;
+import be.uantwerpen.sd.project.tournement.observers.Observer;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class Tournament {
 
@@ -21,6 +19,8 @@ public class Tournament {
     private final Standings standings = new Standings();
     private final Pairing pairing = new Pairing();
     private LocalDate date;
+
+    private List<Observer> observers = new ArrayList<>();;
 
     private int currentRound = 0;
     private int numberOfRounds;
@@ -41,12 +41,14 @@ public class Tournament {
         players.add(player);
         standings.addPlayer(player);
         discardUnplayedPairings();
+        updateObservers();
     }
 
     public void removePlayer(Player player){
         players.remove(player);
         standings.removePlayer(player);
         discardUnplayedPairings();
+        updateObservers();
     }
 
     public List<Player> getPlayers(){ return Collections.unmodifiableList(players); }
@@ -134,6 +136,7 @@ public class Tournament {
             awardPoints(brackets.get(i), winners.get(i));
         }
 
+        updateObservers();
         bracketsPlayed = true;
         return winners;
     }
@@ -168,5 +171,19 @@ public class Tournament {
                 + " | players: " + players.size()
                 + " | rounds: " + numberOfRounds
                 + (description == null || description.isEmpty() ? "" : "\n" + description);
+    }
+
+    public void addObserver(Observer o){
+        observers.add(o);
+        o.update(standings.getAllPoints());
+    }
+
+    public void removeObserver(Observer o){
+        observers.remove(o);
+    }
+
+    private void updateObservers(){
+        Map<Player, Double> ls = standings.getAllPoints(); // avoid calling function 20 million times
+        observers.forEach(o -> o.update(ls));
     }
 }

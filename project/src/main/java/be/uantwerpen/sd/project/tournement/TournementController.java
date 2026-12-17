@@ -8,6 +8,7 @@ import be.uantwerpen.sd.project.tournement.brackets.AutomaticStrategy;
 import be.uantwerpen.sd.project.tournement.brackets.BracketStrategy;
 import be.uantwerpen.sd.project.tournement.brackets.ManualStrategy;
 import be.uantwerpen.sd.project.tournement.brackets.WinnerPrompt;
+import be.uantwerpen.sd.project.tournement.observers.Observer;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -124,5 +125,13 @@ public class TournementController {
             throw new IllegalStateException("No UI is connected to ask for a winner");
         }
         return winnerPrompt.askWinner(players);
+    }
+
+    public void addObserver(Tournament tournament, Observer observer){
+        tournament.addObserver(observer);
+    }
+
+    public void removeObserver(Tournament tournament, Observer observer){
+        tournament.removeObserver(observer);
     }
 }

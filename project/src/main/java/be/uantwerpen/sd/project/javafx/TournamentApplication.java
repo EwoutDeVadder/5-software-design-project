@@ -18,7 +18,8 @@ public class TournamentApplication extends BorderPane {
         TabPane tabs = new TabPane(
                 tab("Players", new PlayersListView(players, tournaments)),
                 tab("Game types", new GameTypesView(gameTypes)),
-                tab("Tournaments", new TournamentsView(tournaments, players, gameTypes)));
+                tab("Tournaments", new TournamentsView(tournaments, players, gameTypes)),
+                tab("Observers", new ObserversView(tournaments)));
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         setCenter(tabs);
     }
