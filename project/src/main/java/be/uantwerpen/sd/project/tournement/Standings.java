@@ -10,7 +10,6 @@ import java.util.Map;
 
 public class Standings {
 
-    // LinkedHashMap: behoudt de volgorde van inschrijving bij gelijke punten
     private final Map<Player, Double> points = new LinkedHashMap<>();
 
     public void addPlayer(Player player) {

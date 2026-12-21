@@ -2,7 +2,6 @@ package be.uantwerpen.sd.project.tournement;
 
 
 import be.uantwerpen.sd.project.games.Game;
-import be.uantwerpen.sd.project.javafx.TournamentApplication;
 import be.uantwerpen.sd.project.players.Player;
 import be.uantwerpen.sd.project.tournement.brackets.AutomaticStrategy;
 import be.uantwerpen.sd.project.tournement.brackets.BracketStrategy;
@@ -18,8 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Used to control the application {@link TournamentApplication}
- */
+
 public class TournementController {
     private final List<Tournament> tournaments = new ArrayList<>();
 
@@ -72,14 +70,14 @@ public class TournementController {
         tournament.removePlayer(player);
     }
 
-    /** A player deleted from the player list is also removed from every tournament. */
+    // Player deleted from the player list is also removed from every tournament
     public void removePlayerEverywhere(Player player){
         for (Tournament tournament : tournaments) {
             if (tournament.getPlayers().contains(player)) tournament.removePlayer(player);
         }
     }
 
-    /** True if at least one tournament is played with this game type. */
+    // True if at least one tournament is played with this game type
     public boolean isGameTypeUsed(Game gameType){
         for (Tournament tournament : tournaments) {
             if (tournament.getGameType() == gameType) return true;
@@ -88,20 +86,21 @@ public class TournementController {
     }
 
     /**
-     * Brackets of the next round (by rating). While the current round is not played yet,
-     * the same brackets are returned again.
+     * Brackets of the next round (by rating)
+     * While the current round is not played yet
+     * the same brackets are returned again
      */
     public List<Set<Player>> makePairings(Tournament tournament){
         return tournament.makePairings();
     }
 
-    /** Names of the strategies a round can be played with, in display order. */
+    /** Names of the strategies a round can be played with, in display order */
     public List<String> getStrategyNames(){
         return List.copyOf(strategies.keySet());
     }
 
     /**
-     * Plays the brackets of the current round with the strategy of that name.
+     * Plays the brackets of the current round with the strategy of that name
      * @return the winner of each bracket, in the same order as the brackets
      */
     public List<Player> playBrackets(Tournament tournament, String strategyName){
@@ -111,14 +110,14 @@ public class TournementController {
         return tournament.playBrackets();
     }
 
-    /** The UI registers how a winner gets asked (e.g. with a pop-up). */
+    /** The UI registers how a winner gets asked (e.g. with a pop-up) */
     public void setWinnerPrompt(WinnerPrompt winnerPrompt){
         this.winnerPrompt = winnerPrompt;
     }
 
     /**
-     * Asks the user (through the UI) which of these players won the match.
-     * Blocks until the user has answered.
+     * Asks the user (through the UI) which of these players won the match
+     * Blocks until the user has answered
      */
     public Player requestWinner(Set<Player> players){
         if (winnerPrompt == null) {

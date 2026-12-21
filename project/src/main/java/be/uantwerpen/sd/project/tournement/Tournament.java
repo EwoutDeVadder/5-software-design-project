@@ -51,13 +51,16 @@ public class Tournament {
         updateObservers();
     }
 
+
+
+    // GETTER + SETTER
     public List<Player> getPlayers(){ return Collections.unmodifiableList(players); }
 
     public int getNumberOfPlayers(){ return players.size(); }
 
     public Standings getStandings(){ return standings; }
 
-    // GETTER + SETTER
+
     public String getName(){ return name; }
     public void setName(String name){ this.name = name; }
 
@@ -79,24 +82,25 @@ public class Tournament {
         this.numberOfRounds = NumberOfRounds;
     }
 
-    /** The round that is being played or was played last (0 = no round started yet). */
+    // Returns round that is being played/last played (0 = no round started yet)
     public int getCurrentRound(){ return currentRound; }
 
     // ROUNDS
 
-    /** True if pairings were made for the current round but the matches were not played yet. */
+    // True if pairings were made for the current round but the matches were not played yet
     public boolean hasUnplayedPairings(){
         return brackets != null && !bracketsPlayed;
     }
 
-    /** The brackets of the current round (empty if no round has been started). */
+    // The brackets of the current round
     public List<Set<Player>> getBrackets(){
         return brackets == null ? List.of() : Collections.unmodifiableList(brackets);
     }
 
     /**
-     * Makes the pairings of the next round. While the current round is still unplayed
-     * the same brackets are returned again, so clicking twice does not skip a round.
+     * Makes the pairings of the next round
+     * While the current round is still unplayed
+     * the same brackets are returned again, so clicking twice does not skip a round
      */
     public List<Set<Player>> makePairings() {
         if (hasUnplayedPairings()) return getBrackets();
@@ -113,8 +117,8 @@ public class Tournament {
 
     /**
      * Plays every bracket of the current round with the chosen strategy and
-     * adds the points of the results to the standings.
-     * @return the winner of each bracket, in the same order as {@link #getBrackets()}
+     * adds the points of the results to the standings
+     * Returns the winner of each bracket
      *         (null for a bracket that ended in a draw)
      */
     public List<Player> playBrackets(){

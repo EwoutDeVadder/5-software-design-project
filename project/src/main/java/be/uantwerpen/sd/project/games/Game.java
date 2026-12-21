@@ -23,7 +23,7 @@ public class Game {
         this(name, playerCount, playerCount, description, pointsWin, pointsLose, pointsDraw);
     }
 
-    //VOORGEKOZEN GAMES
+    //PRECHOSEN GAMES
     public static Game chess(){
         return new Game("Chess", 2,
                 "A two-player strategy game on an 8-by-8 board where each side moves one of 16 pieces in turn, aiming to checkmate the opponent's king.",

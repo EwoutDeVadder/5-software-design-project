@@ -8,7 +8,7 @@ import java.util.Set;
 public class ManualStrategy implements BracketStrategy{
     private TournementController controller;
 
-    /** Asks the controller, which asks the UI, and returns the player the user picked. */
+    /** Asks the controller, which asks the UI, and returns the player the user picked */
     @Override
     public Player playBracket(Set<Player> bracket) {
         if (controller == null) {

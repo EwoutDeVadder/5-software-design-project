@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Observer 2: writes a line to a log every time the first place changes hands (or becomes shared). */
+/** Observer 2: writes a line to a log every time the first place changes hands (or becomes shared) */
 public class LeaderChangeObserver extends VBox implements Observer {
     private final ListView<String> log = new ListView<>();
     private Set<Player> currentLeaders = Set.of();
@@ -45,7 +45,7 @@ public class LeaderChangeObserver extends VBox implements Observer {
         Platform.runLater(() -> log.getItems().add(message));
     }
 
-    /** Forgets the history (used when the observer is detached). */
+    /** Forgets the history (used when the observer is detached) */
     public void clear() {
         currentLeaders = Set.of();
         Platform.runLater(() -> log.getItems().clear());

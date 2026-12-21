@@ -27,8 +27,11 @@ public class PlayerListController {
     }
 
     static void validate(String name, int rating, int age) {
-        if (name == null || name.isBlank()) throw new IllegalArgumentException("Name cannot be empty");
-        if (rating < 0) throw new IllegalArgumentException("Rating cannot be negative");
-        if (age < 0) throw new IllegalArgumentException("Age cannot be negative");
+        if (name == null || name.isBlank())
+            throw new IllegalArgumentException("Name cannot be empty");
+        if (rating < 0)
+            throw new IllegalArgumentException("Rating cannot be negative");
+        if (age < 0)
+            throw new IllegalArgumentException("Age cannot be negative");
     }
 }

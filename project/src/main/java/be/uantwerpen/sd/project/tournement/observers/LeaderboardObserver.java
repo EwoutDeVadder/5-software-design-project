@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Observer 1: shows the live ranking of a tournament and refreshes after every change in points. */
+/** Observer 1: shows the live ranking of a tournament and refreshes after every change in points */
 public class LeaderboardObserver extends VBox implements Observer {
     private final ListView<String> ranking = new ListView<>();
 
@@ -39,7 +39,7 @@ public class LeaderboardObserver extends VBox implements Observer {
         Platform.runLater(() -> ranking.getItems().setAll(lines));
     }
 
-    /** Empties the list (used when the observer is detached). */
+    /** Empties the list (used when the observer is detached) */
     public void clear() {
         Platform.runLater(() -> ranking.getItems().clear());
     }

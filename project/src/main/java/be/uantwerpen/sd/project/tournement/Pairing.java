@@ -11,10 +11,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-// Verdeelt spelers in brackets
+// Dividing players in brackets
 public class Pairing {
 
-    // Ronde 1: op rating, vanaf ronde 2: op punten in het toernooi
+    // Round 1: on rating, from round 2: on points won in tournement
     public List<Set<Player>> makeBrackets(Tournament tournament, int round){
         if (round < 1) throw new IllegalArgumentException("Round must be at least 1");
 
@@ -24,7 +24,7 @@ public class Pairing {
         return makeBrackets(tournament.getPlayers(), tournament.getGameType(), tournament.getStandings());
     }
 
-    // Op rating (hoogste rating eerst)
+    // from round 1
     public List<Set<Player>> makeBrackets(List<Player> players, Game gameType){
         Sort sorter = new RatingSort(players);
 
@@ -36,7 +36,7 @@ public class Pairing {
         return divide(ordered, gameType);
     }
 
-    // Op punten in het toernooi (meeste punten eerst), bij gelijke punten op rating
+    // round 2 on points
     public List<Set<Player>> makeBrackets(List<Player> players, Game gameType, Standings standings){
         List<Player> ordered = new ArrayList<>(players);
         ordered.sort(
@@ -47,7 +47,6 @@ public class Pairing {
         return divide(ordered, gameType);
     }
 
-    // Verdeelt een gesorteerde lijst (beste eerst) in brackets
     private List<Set<Player>> divide(List<Player> ordered, Game gameType){
         int min = gameType.getPlayerMinCount();
         int max = gameType.getPlayerMaxCount();
@@ -64,7 +63,6 @@ public class Pairing {
         int base_amount = groupSize/amount_of_groups;
         int rest = groupSize % amount_of_groups;
 
-        // stel 5 spelers, min = 3 en max 4 dan onmogelijk om te verdelen
         if (base_amount < min) {
             throw new IllegalArgumentException("this amount of players can't be divided.");
         }
@@ -77,7 +75,6 @@ public class Pairing {
             }
         }
 
-        // spelers per grootte in volgorde in de brackets steken
         List<Set<Player>> brackets = new ArrayList<>();
         int index = 0;
         for (int size : group) {

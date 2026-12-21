@@ -68,6 +68,7 @@ public class PairingUTest {
         assertEquals(Set.of(players.get(1), players.get(0)), brackets.get(1));
     }
 
+
     @Test
     @DisplayName("Rummikub (2-4), 5 players: 3 + 2 instead of 4 + 1")
     void rummikubFive(){
