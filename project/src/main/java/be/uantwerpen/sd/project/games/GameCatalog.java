@@ -32,7 +32,7 @@ public class GameCatalog {
     }
 
     public List<Game> getGameTypes() {
-        return Collections.unmodifiableList(gameTypes);
+        return List.copyOf(gameTypes);
     }
 
     public boolean contains(Game game) {
