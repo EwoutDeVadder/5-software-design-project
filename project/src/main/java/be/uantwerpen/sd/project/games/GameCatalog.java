@@ -1,5 +1,6 @@
 package be.uantwerpen.sd.project.games;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -11,7 +12,7 @@ public class GameCatalog {
 
     private static volatile GameCatalog instance;
 
-    private final List<Game> gameTypes = new CopyOnWriteArrayList<>();
+    private final List<Game> gameTypes = new ArrayList<>();
 
     private GameCatalog() {
         gameTypes.add(Game.chess());
