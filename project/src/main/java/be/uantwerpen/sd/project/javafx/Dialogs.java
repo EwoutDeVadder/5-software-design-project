@@ -61,21 +61,22 @@ final class Dialogs {
         box.setPromptText("Choose the winner");
         box.getSelectionModel().selectFirst();
 
-        ButtonType ok = new ButtonType("Confirm", ButtonBar.ButtonData.OK_DONE);
-        Dialog<Player> dialog = new Dialog<>();
+        ButtonType ok = new ButtonType("Confirm winner", ButtonBar.ButtonData.OK_DONE);
+        ButtonType draw = new ButtonType("Draw", ButtonBar.ButtonData.OTHER);
+        Dialog<ButtonType> dialog = new Dialog<>();
         dialog.setTitle("Match result");
         dialog.setHeaderText("Who won this match?");
         dialog.getDialogPane().setContent(box);
-        dialog.getDialogPane().getButtonTypes().add(ok);
+        dialog.getDialogPane().getButtonTypes().addAll(ok, draw);
         dialog.getDialogPane().lookupButton(ok).disableProperty()
                 .bind(box.getSelectionModel().selectedItemProperty().isNull());
-        dialog.setResultConverter(button -> button == ok ? box.getValue() : null);
 
-        Optional<Player> result;
+
+        Optional<ButtonType> result;
         do {
             result = dialog.showAndWait();   // window closed without answer -> ask again
         } while (result.isEmpty());
-        return result.get();
+        return result.get() == draw ? null : box.getValue();
     }
 
     private static class PlayerLabelCell extends ListCell<Player> {

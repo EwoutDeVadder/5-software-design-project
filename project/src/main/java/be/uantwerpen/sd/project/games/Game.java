@@ -33,7 +33,7 @@ public class Game {
     public static Game rummikub(){
         return new Game("Rummikub", 2, 4,
                 "A tile-based game, played with numbered tiles, where players race to empty their racks by forming groups of tiles on the table.",
-                1.0, 0.0, 0.0);
+                1.0, 0.0, 0.5);
     }
 
     // GETTERS

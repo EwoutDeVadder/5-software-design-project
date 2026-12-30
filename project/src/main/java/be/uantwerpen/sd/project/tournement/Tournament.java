@@ -27,7 +27,7 @@ public class Tournament {
 
     private BracketStrategy strategy;
 
-    Tournament(Builder builder){
+     Tournament(Builder builder){
         this.name = builder.name;
         this.gameType = builder.gameType;
         this.description = builder.description;

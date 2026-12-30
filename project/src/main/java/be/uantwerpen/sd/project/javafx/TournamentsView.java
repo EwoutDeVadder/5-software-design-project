@@ -268,7 +268,8 @@ public class TournamentsView extends BorderPane implements Refreshable {
                     .toList()));
             if (winners != null) {
                 Player winner = winners.get(i);
-                text.append("   →   winner: ").append(winner == null ? "none" : winner.getName());
+                text.append("   →   ")
+                        .append(winner == null ? "draw" : "winner: " + winner.getName());
             }
             text.append('\n');
         }
