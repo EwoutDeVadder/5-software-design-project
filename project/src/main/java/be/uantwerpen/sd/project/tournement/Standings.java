@@ -18,6 +18,7 @@ public class Standings {
     }
 
     public void removePlayer(Player player) {
+        if (!this.contains(player)) throw new IllegalArgumentException("Player not in standings");
         points.remove(player);
     }
 

@@ -12,13 +12,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Observer 2: writes a line to a log every time the first place changes hands (or becomes shared) */
 public class LeaderChangeObserver extends VBox implements Observer {
     private final ListView<String> log = new ListView<>();
     private Set<Player> currentLeaders = Set.of();
 
     public LeaderChangeObserver() {
         super(8);
+
+        // javafx
         log.setPlaceholder(new Label("No leader changes yet"));
         VBox.setVgrow(log, Priority.ALWAYS);
         setPadding(new Insets(0, 0, 0, 8));
@@ -27,25 +28,31 @@ public class LeaderChangeObserver extends VBox implements Observer {
 
     @Override
     public void update(Map<Player, Double> points) {
-        double max = points.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
-        // nobody leads until somebody has scored
-        Set<Player> leaders = max <= 0
-                ? Set.of()
-                : points.entrySet().stream()
-                  .filter(e -> e.getValue() == max)
-                  .map(Map.Entry::getKey)
-                  .collect(Collectors.toSet());
+        double max = points.values().stream()
+                .mapToDouble(Double::doubleValue)
+                .max()
+                .orElse(0);
 
-        if (leaders.equals(currentLeaders)) return;   // same leader(s): nothing to report
+        // Empty if max = 0, else get the player with highest points
+        Set<Player> leaders = max <= 0 ? Set.of() : points.entrySet().stream()
+              .filter(e -> e.getValue() == max)
+              .map(Map.Entry::getKey)
+              .collect(Collectors.toSet());
+
+        if (leaders.equals(currentLeaders)) return; // no change
+
         currentLeaders = leaders;
         if (leaders.isEmpty()) return;
 
-        String names = leaders.stream().map(Player::getName).sorted().collect(Collectors.joining(", "));
+        String names = leaders.stream()
+                .map(Player::getName)
+                .sorted()
+                .collect(Collectors.joining(", "));
+
         String message = (leaders.size() == 1 ? "New leader: " : "Shared lead: ") + names + " (" + max + " pts)";
         Platform.runLater(() -> log.getItems().add(message));
     }
 
-    /** Forgets the history (used when the observer is detached) */
     public void clear() {
         currentLeaders = Set.of();
         Platform.runLater(() -> log.getItems().clear());

@@ -8,6 +8,16 @@ import be.uantwerpen.sd.project.tournement.observers.Observer;
 import java.time.LocalDate;
 import java.util.*;
 
+/**
+ * Tournement brings everything together to make the logic function with each other.
+ *
+ * It uses/updates:
+ * Brackets
+ * Observer
+ * Pairing
+ * Standings
+ *
+ */
 public class Tournament {
 
     private String name;   //tournament name
@@ -15,7 +25,7 @@ public class Tournament {
     private String description;
     private final List<Player> players = new ArrayList<>();
     private List<Set<Player>> brackets;
-    private boolean bracketsPlayed;   // true once the brackets of the current round have been played
+    private boolean bracketsPlayed = false;   // true once the brackets of the current round have been played
     private final Standings standings = new Standings();
     private final Pairing pairing = new Pairing();
     private LocalDate date;
@@ -27,7 +37,10 @@ public class Tournament {
 
     private BracketStrategy strategy;
 
-     Tournament(Builder builder){
+    /**
+     * Only make the contructor rely on the Builder to avoid changing the parameters in the future.
+     */
+    Tournament(Builder builder){
         this.name = builder.name;
         this.gameType = builder.gameType;
         this.description = builder.description;
@@ -50,8 +63,6 @@ public class Tournament {
         discardUnplayedPairings();
         updateObservers();
     }
-
-
 
     // GETTER + SETTER
     public List<Player> getPlayers(){ return Collections.unmodifiableList(players); }
@@ -87,7 +98,7 @@ public class Tournament {
 
     // ROUNDS
 
-    // True if pairings were made for the current round but the matches were not played yet
+    // True if pairings were made for the current round but the matches were not played yet - limbo state
     public boolean hasUnplayedPairings(){
         return brackets != null && !bracketsPlayed;
     }
@@ -109,6 +120,7 @@ public class Tournament {
         }
         // build first: if this throws (e.g. too few players), the round counter must not move
         List<Set<Player>> made = pairing.makeBrackets(this, currentRound + 1);
+
         currentRound++;
         brackets = made;
         bracketsPlayed = false;
@@ -176,6 +188,8 @@ public class Tournament {
                 + " | rounds: " + numberOfRounds
                 + (description == null || description.isEmpty() ? "" : "\n" + description);
     }
+
+    // OBSERVERS
 
     public void addObserver(Observer o){
         observers.add(o);

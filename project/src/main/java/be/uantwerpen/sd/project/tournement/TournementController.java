@@ -86,15 +86,13 @@ public class TournementController {
     }
 
     /**
-     * Brackets of the next round (by rating)
-     * While the current round is not played yet
-     * the same brackets are returned again
+     * Brackets of the next round (by rating).
+     * While the current round is not played yet, the same brackets are returned again
      */
     public List<Set<Player>> makePairings(Tournament tournament){
         return tournament.makePairings();
     }
 
-    /** Names of the strategies a round can be played with, in display order */
     public List<String> getStrategyNames(){
         return List.copyOf(strategies.keySet());
     }
@@ -110,14 +108,14 @@ public class TournementController {
         return tournament.playBrackets();
     }
 
-    /** The UI registers how a winner gets asked (e.g. with a pop-up) */
     public void setWinnerPrompt(WinnerPrompt winnerPrompt){
         this.winnerPrompt = winnerPrompt;
     }
 
     /**
-     * Asks the user (through the UI) which of these players won the match
-     * Blocks until the user has answered
+     * Asks the user (through the UI) which of these players won the match.
+     * Blocks until the user has answered.
+     * Only used in manual strategy.
      */
     public Player requestWinner(Set<Player> players){
         if (winnerPrompt == null) {

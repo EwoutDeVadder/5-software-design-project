@@ -18,14 +18,14 @@ proxy
 TO DO
 -----------------------
 
-- Tournemant builder pattern
-    - 2 builders? tournement + bracket builder
-- implementing algorithm bracket
-    - sort by score
-    - sort by name
+OK- Tournemant builder pattern
+OK    - 2 builders? tournement + bracket builder
+OK- implementing algorithm bracket
+OK    - sort by score
+OK    - sort by name
     - ...
-- win rate by rating+random OR USER
-- UI (ai slop)
+OK- win rate by rating+random OR USER
+OK- UI (ai slop)
 
 
 
@@ -35,6 +35,18 @@ TOURNEMANT
 --------------
 
 
-- strict vaste set of players in a tournemant
-- max rating allow in tournemant
+OK (UI)- strict vaste set of players in a tournemant
+OK (UI)- max rating allow in tournemant
 -
+
+------------------------
+Wat we hebben (patterns)
+------------------------
+
+Model View Controller   | Javafx -> TournamentController -> Tournament
+Singleton               | GameCatalog
+Observer                | Observers
+Builder                 | Tournament
+Strategy                | Brackets
+Controller              | TournamentController, PlayerListController, PlayerController
+

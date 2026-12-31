@@ -13,12 +13,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Observer 1: shows the live ranking of a tournament and refreshes after every change in points */
 public class LeaderboardObserver extends VBox implements Observer {
     private final ListView<String> ranking = new ListView<>();
 
     public LeaderboardObserver() {
         super(8);
+
+        // javafx
         ranking.setPlaceholder(new Label("Not observing a tournament"));
         VBox.setVgrow(ranking, Priority.ALWAYS);
         setPadding(new Insets(0, 8, 0, 0));
@@ -39,7 +40,6 @@ public class LeaderboardObserver extends VBox implements Observer {
         Platform.runLater(() -> ranking.getItems().setAll(lines));
     }
 
-    /** Empties the list (used when the observer is detached) */
     public void clear() {
         Platform.runLater(() -> ranking.getItems().clear());
     }
